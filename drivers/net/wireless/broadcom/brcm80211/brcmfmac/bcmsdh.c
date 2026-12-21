@@ -468,6 +468,9 @@ static int brcmf_sdiod_skbuff_write(struct brcmf_sdio_dev *sdiodev,
 	if (BRCMF_BUS_TUNING_L2_ON() && err_gt_thr)
 		brcmf_sdiod_bus_dummy_read(sdiodev->func1, SBSDIO_FUNC1_SBADDRLOW, __func__);
 
+	if (req_sz > skb->len)
+		memset(skb->data + skb->len, 0, req_sz - skb->len);
+
 	if (func->num == SDIO_FUNC_1 || func->num == SDIO_FUNC_2)
 		err = sdio_memcpy_toio(func, addr, ((u8 *)(skb->data)), req_sz);
 	else if (func->num == SDIO_FUNC_3)
